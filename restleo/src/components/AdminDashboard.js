@@ -1,15 +1,28 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./components.css";
-
+import Product from "./Product";
+import Category from "./Category";
+import {useState} from "react";
 function AdminDashboard({ onLogout }) {
   const navigate = useNavigate();
+  const [showproduct,setshowproduct]=useState(false);
+  const [showcategory,setshowcategory]=useState(false);
 
   const handleLogout = () => {
     onLogout(); // Clears userType
     navigate("/"); // Redirect to landing page
   };
 
+  const onProductShow=()=>{
+    setshowproduct(true);
+    setshowcategory(false);
+  }
+
+  const onCategoryShow=()=>{
+    setshowcategory(true);
+    setshowproduct(false);
+  }
   return (
     <div className="custom-dashboard-layout">
       {/* ===== Custom Top Navbar ===== */}
@@ -32,9 +45,9 @@ function AdminDashboard({ onLogout }) {
           <div className="custom-filter-section">
             <h3>Admin Options</h3>
             <ul>
-              <li>Add Products</li>
-              <li>Add Categories</li>
-              <li>View Users</li>
+              <li onClick={onProductShow}>Products</li>
+              <li onClick={onCategoryShow}>Categories</li>
+              <li>Users</li>
               <li>Payment History</li>
             </ul>
           </div>
@@ -42,10 +55,8 @@ function AdminDashboard({ onLogout }) {
 
         {/* ===== Dashboard Content ===== */}
         <main className="custom-dashboard-content">
-          <h2>Admin Dashboard</h2>
-          <p>Orders Completed: 15 (static)</p>
-          <p>Revenue Generated: $5000 (static)</p>
-          <p>Other stats can go here...</p>
+         {showproduct && <Product/>}
+         {showcategory && <Category/>}
         </main>
       </div>
     </div>

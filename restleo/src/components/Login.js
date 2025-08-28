@@ -6,12 +6,33 @@ function Login({ onLoginSuccess }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (username === "abc" && password === "123") {
-      onLoginSuccess("user");
+
+    if (username !== "xyz") {
+      // Call backend API for login
+      try {
+        const response = await fetch("http://192.168.0.151:5000/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          onLoginSuccess("user"); // Login successful
+        } else {
+          setError(data.message || "Invalid credentials");
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        setError("Login failed. Please try again.");
+      }
     } else if (username === "xyz" && password === "123") {
-      onLoginSuccess("admin");
+      onLoginSuccess("admin"); // Keep original admin check
     } else {
       setError("Invalid credentials");
     }
