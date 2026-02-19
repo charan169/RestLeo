@@ -1,74 +1,91 @@
 import React, { useState } from "react";
-import "./components.css";
+import "./components.css"; // using your same CSS
 
 function Register({ onClose }) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [aadhar, setAadhar] = useState("");
-  const [address, setAddress] = useState("");
+  const [formData, setFormData] = useState({
+    business_name: "",
+    business_type: "",
+    address: "",
+    area_locality: "",
+    pincode: "",
+    owner_name: "",
+    contact_number: "",
+    email: "",          
+    aadhar_number: ""
+  });
+
+  const [image1, setImage1] = useState(null);
+  const [image2, setImage2] = useState(null);
+  const [emailError, setEmailError] = useState(""); // error message for email
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    // If email is being typed → validate
+    if (name === "email") {
+      validateEmail(value);
+    }
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  // ✅ Email validation function
+  const validateEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // simple regex
+    if (!regex.test(email)) {
+      setEmailError("Please enter a valid email address");
+    } else {
+      setEmailError("");
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      alert("Please enter a valid email address");
+    // Final validation check before submitting
+    if (emailError || !formData.email) {
+      alert("Please provide a valid email before submitting.");
       return;
     }
 
-    // Phone number validation (10 digits)
-    const phoneRegex = /^\d{10}$/;
-    if (!phoneRegex.test(phone)) {
-      alert("Phone number must be exactly 10 digits");
-      return;
-    }
-
-    // Aadhar number validation (12 digits)
-    const aadharRegex = /^\d{12}$/;
-    if (!aadharRegex.test(aadhar)) {
-      alert("Aadhar number must be exactly 12 digits");
-      return;
-    }
-
-    const userData = {
-      username,
-      password,
-      email,
-      phone_number: phone,
-      aadhar_number: aadhar,
-      address
-    };
+    const data = new FormData();
+    Object.keys(formData).forEach((key) => {
+      data.append(key, formData[key]);
+    });
+    if (image1) data.append("image1", image1);
+    if (image2) data.append("image2", image2);
 
     try {
-      const response = await fetch("http://localhost:5000/api/users", {
+      const res = await fetch("http://localhost:5000/api/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(userData)
+        body: data,
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to register user");
-      }
+      if (!res.ok) throw new Error("Failed to register");
 
-      const result = await response.json();
-      alert(`User registered with ID: ${result.id}`);
+      const result = await res.json();
+      alert(`Business registered with ID: ${result.id}`);
+
+      // Reset form
+      setFormData({
+        business_name: "",
+        business_type: "",
+        address: "",
+        area_locality: "",
+        pincode: "",
+        owner_name: "",
+        contact_number: "",
+        email: "",
+        aadhar_number: "",
+      });
+      setImage1(null);
+      setImage2(null);
       onClose();
-
-      // Clear form
-      setUsername("");
-      setPassword("");
-      setEmail("");
-      setPhone("");
-      setAadhar("");
-      setAddress("");
-
-    } catch (error) {
-      console.error("Error:", error);
+    } catch (err) {
+      console.error(err);
       alert("Registration failed. Try again.");
     }
   };
@@ -76,49 +93,110 @@ function Register({ onClose }) {
   return (
     <div className="modal">
       <form className="form" onSubmit={handleSubmit}>
-        <h2>Register</h2>
+        <h2>Business Registration</h2>
+
         <input
           type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          name="business_name"
+          placeholder="Business Name"
+          value={formData.business_name}
+          onChange={handleChange}
           required
         />
+
+        <select
+          name="business_type"
+          value={formData.business_type}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Business Type</option>
+          <option value="Restaurant">Restaurant</option>
+          <option value="Caterer">Caterer</option>
+          <option value="Fast Food">Fast Food</option>
+          <option value="Mess">Mess</option>
+          <option value="Hostel">Hostel</option>
+        </select>
+
         <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          type="text"
+          name="address"
+          placeholder="Address"
+          value={formData.address}
+          onChange={handleChange}
           required
         />
+
+        <input
+          type="text"
+          name="area_locality"
+          placeholder="Area / Locality"
+          value={formData.area_locality}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="number"
+          name="pincode"
+          placeholder="Pincode"
+          value={formData.pincode}
+          onChange={handleChange}
+          required
+        />
+
+        <label>Shop Image 1</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setImage1(e.target.files[0])}
+          required
+        />
+
+        <label>Shop Image 2</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setImage2(e.target.files[0])}
+          required
+        />
+
+        <input
+          type="text"
+          name="owner_name"
+          placeholder="Owner Name"
+          value={formData.owner_name}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="tel"
+          name="contact_number"
+          placeholder="Contact Number"
+          value={formData.contact_number}
+          onChange={handleChange}
+          required
+        />
+
         <input
           type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          name="email"
+          placeholder="Email Address"
+          value={formData.email}
+          onChange={handleChange}
           required
         />
-        <input
-          type="tel"
-          placeholder="Phone Number"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
-        />
-        <input
-          type="tel"
-          placeholder="Aadhar Number"
-          value={aadhar}
-          onChange={(e) => setAadhar(e.target.value)}
-          required
-        />
+        {emailError && <p style={{ color: "red", fontSize: "0.9rem" }}>{emailError}</p>}
+
         <input
           type="text"
-          placeholder="Address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          required
+          name="aadhar_number"
+          placeholder="Aadhar Number (Optional)"
+          value={formData.aadhar_number}
+          onChange={handleChange}
         />
+
         <button type="submit">Register</button>
         <br />
         <button type="button" onClick={onClose}>Close</button>

@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import "./components.css";
 
-function UserViewProduct() {
+function UserViewProduct({ searchQuery,category,onAddToCart }) {
   const [products, setProducts] = useState([]);
-
+  console.log('from userviewproduct category=',category);
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await fetch('http://192.168.0.151:5000/api/get_all_products');
+        const res = await fetch("http://localhost:5000/api/get_all_products");
         const data = await res.json();
 
-        if (data.status === 'success') {
+        if (data.status === "success") {
           setProducts(data.products);
         } else {
           console.error("Failed to fetch products:", data);
@@ -21,28 +21,34 @@ function UserViewProduct() {
     }
 
     fetchProducts();
-  }, []); // empty dependency = run once on mount
+  }, []);
+
+  // 🔹 Apply search filter
+  const filteredProducts = products.filter((item) =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <main className="custom-dashboard-content">
-         
     <div className="card-grid">
-      {products.map((item, index) => (
+      {filteredProducts.map((item, index) => (
         <div className="dashboard-card" key={index}>
           {item.image && (
             <img
               src={`data:image/jpeg;base64,${item.image}`}
               alt={item.name}
-              className='card-image'
+              className="card-image"
             />
           )}
           <h3>{item.name}</h3>
-          <p>Price: {item.price}</p>
-          <p>Category: {item.category}</p>
+          <p>₹{item.price}</p>   
+          
+          {/* 🔹 Add to cart button */}
+          <button className="nav-button" onClick={() => onAddToCart(item)}>
+            Add to Cart
+          </button>
         </div>
       ))}
     </div>
-    </main>
   );
 }
 

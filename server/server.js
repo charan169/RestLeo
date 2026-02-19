@@ -435,6 +435,121 @@ app.get('/api/get_category_names',(req,res)=>{
     }
   })
 })
+
+
+
+
+app.post(
+  "/api/register",
+  upload.fields([{ name: "image1" }, { name: "image2" }]),
+  (req, res) => {
+    const {
+      business_name,
+      business_type,
+      address,
+      area_locality,
+      pincode,
+      owner_name,
+      contact_number,
+      aadhar_number,
+      email,  // 👈 new field
+    } = req.body;
+
+    // Use buffer directly for BLOB
+    const image1 = req.files["image1"] ? req.files["image1"][0].buffer : null;
+    const image2 = req.files["image2"] ? req.files["image2"][0].buffer : null;
+
+    const sql = `
+      INSERT INTO registration
+      (business_name, business_type, address, area_locality, pincode, image1, image2, owner_name, contact_number, aadhar_number, email)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(
+      sql,
+      [
+        business_name,
+        business_type,
+        address,
+        area_locality,
+        pincode,
+        image1,
+        image2,
+        owner_name,
+        contact_number,
+        aadhar_number || null,
+        email,
+      ],
+      (err, result) => {
+        if (err) {
+          console.error("Error inserting:", err);
+          return res.status(500).json({ status: "error", message: "DB error" });
+        }
+        res.json({ status: "success", id: result.insertId });
+      }
+    );
+  }
+);
+
+
+//get products by category
+app.post('/api/get_products_by_category', (req, res) => {
+  const {category_name}=req.body;
+  const query = `
+    SELECT id, name, category, price, description, quantity, image 
+    FROM products where category=?
+  `;
+  let params = [category_name]
+  db.query(query,params ,(err, results) => {
+    if (err) {
+      console.error('Select Error:', err);
+      return res.status(500).json({ error: 'Failed to fetch products', details: err });
+    }
+
+    // Convert each image buffer to base64
+    const products = results.map(product => {
+      if (product.image) {
+        product.image = product.image.toString('base64');
+      }
+      return product;
+    });
+
+    res.json({ status: 'success', products });
+  });
+});
+
+// user details
+app.get('/api/get_user_list',(req,res)=>{
+  const query='select owner_name,contact_number,business_name from registration;';
+  db.query(query,(error,result)=>{
+    if(error){
+      res.json({status:'failed'});
+    }
+    else{
+      res.json({status:'success',result});
+    }
+  })
+})
+
+app.post("/api/delete_user", (req, res) => {
+  const { user } = req.body; // matches React body
+  const query = "DELETE FROM registration WHERE owner_name = ?";
+  const params = [user];
+
+  db.query(query, params, (err, result) => {
+    if (err) {
+      console.error(err);
+      res.json({ status: "failed" });
+    } else if (result.affectedRows === 0) {
+      // no user deleted
+      res.json({ status: "failed" });
+    } else {
+      res.json({ status: "success" });
+    }
+  });
+});
+
+
 // Start server
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

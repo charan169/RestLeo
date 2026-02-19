@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./components.css";
 import userimage from "../images/user.jpg";
@@ -7,62 +7,58 @@ import UserViewProduct from "./UserViewProduct";
 
 function UserDashboard({ onLogout }) {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState(""); 
+  const [cart, setCart] = useState([]); // 🔹 store cart items
 
   const handleLogout = () => {
-    onLogout();        // Clear user type
-    navigate("/");     // Redirect to landing page
+    onLogout();
+    navigate("/");
+  };
+
+  // 🔹 Add product to cart
+  const handleAddToCart = (product) => {
+    setCart((prevCart) => [...prevCart, product]);
+    console.log("Cart:", [...cart, product]); // Debugging
+    alert(product.price);
   };
 
   return (
     <div className="custom-dashboard-layout">
-      {/* ===== Custom Top Navbar ===== */}
       <nav className="custom-top-navbar">
-        {/* LEFT: Brand */}
         <div className="custom-brand">RestLeo</div>
 
-        {/* RIGHT: Search + Categories + Cart + Profile + Logout */}
         <div className="custom-right-section">
           <input
             type="text"
             placeholder="Search products..."
             className="custom-search-box"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
 
-          
+          {/* 🔹 Show cart count */}
+          <button className="custom-cart-btn">🛒 Cart ({cart.length})</button>
 
-          <button className="custom-cart-btn">🛒 Cart</button>
+          <img src={userimage} alt="User" className="custom-profile-logo" />
 
-          <img
-            src={userimage}
-            alt="User"
-            className="custom-profile-logo"
-          />
-
-          <button
-            className="custom-cart-btn" // Same color as cart
-            onClick={handleLogout}
-          >
+          <button className="custom-cart-btn" onClick={handleLogout}>
             Logout
           </button>
         </div>
       </nav>
 
-      {/* ===== MAIN SECTION ===== */}
       <div className="custom-main-section">
-        {/* ===== Side Navbar ===== */}
         <aside className="custom-side-navbar">
-          {/* Filter by Categories */}
           <div className="custom-filter-section">
             <h3>My Orders</h3>
           </div>
         </aside>
 
-        {/* ===== Dashboard Content ===== */}
         <main className="custom-dashboard-content">
-         
-            <UserviewCategory/>
-            <hr class="custom-line"></hr>
-            <UserViewProduct/>
+          <UserviewCategory searchQuery={searchQuery} onAddToCart={handleAddToCart}/>
+          <hr className="custom-line" />
+          {/* 🔹 Pass function down to products */}
+         {/* <UserViewProduct searchQuery={searchQuery} onAddToCart={handleAddToCart} /> */}
         </main>
       </div>
     </div>

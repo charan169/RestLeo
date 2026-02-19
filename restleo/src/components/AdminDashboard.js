@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import "./components.css";
 import Product from "./Product";
 import Category from "./Category";
+import Users from "./Users";
 import {useState} from "react";
 function AdminDashboard({ onLogout }) {
   const navigate = useNavigate();
   const [showproduct,setshowproduct]=useState(false);
   const [showcategory,setshowcategory]=useState(false);
+  const [shouwuser,setusershow]=useState(false);
 
   const handleLogout = () => {
     onLogout(); // Clears userType
@@ -17,11 +19,19 @@ function AdminDashboard({ onLogout }) {
   const onProductShow=()=>{
     setshowproduct(true);
     setshowcategory(false);
+    setusershow(false);
   }
 
   const onCategoryShow=()=>{
     setshowcategory(true);
     setshowproduct(false);
+    setusershow(false);
+  }
+
+  const onUserShow=()=>{
+    setusershow(true);
+    setshowproduct(false);
+    setshowcategory(false);
   }
   return (
     <div className="custom-dashboard-layout">
@@ -47,7 +57,7 @@ function AdminDashboard({ onLogout }) {
             <ul>
               <li onClick={onProductShow}>Products</li>
               <li onClick={onCategoryShow}>Categories</li>
-              <li>Users</li>
+              <li onClick={onUserShow}>Users</li>
               <li>Payment History</li>
             </ul>
           </div>
@@ -57,6 +67,7 @@ function AdminDashboard({ onLogout }) {
         <main className="custom-dashboard-content">
          {showproduct && <Product/>}
          {showcategory && <Category/>}
+         {shouwuser && <Users/>}
         </main>
       </div>
     </div>

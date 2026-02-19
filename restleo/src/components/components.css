@@ -129,13 +129,16 @@ body, html, #root, .app {
   border-radius: 15px;
   width: 350px;
   max-width: 95%;
+  max-height: 80vh;   /* form won’t exceed 80% of screen height */
   display: flex;
   flex-direction: column;
   align-items: center;
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;   /* vertical scrolling */
+  overflow-x: hidden; /* prevent horizontal scrolling */
 }
+
 
 .form h2 {
   width: 100%;
@@ -294,6 +297,7 @@ body, html, #root, .app {
   flex-direction: column;
   min-height: 100vh; /* at least full screen */
   height: auto;      /* grows as content expands */
+  margin-bottom: 60px;
 }
 
 
@@ -587,4 +591,24 @@ body, html, #root, .app {
     border-right: none;
     border-bottom: 1px solid #ccc;
   }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;   /* removes double borders */
+}
+
+table th,
+table td {
+  border: 1px solid #000;      /* solid border */
+  padding: 10px;
+  text-align: left;
+}
+
+table th {
+  background-color: #f2f2f2;   /* light header */
+}
+
+table tr:nth-child(even) {
+  background-color: #fafafa;   /* zebra rows */
 }
