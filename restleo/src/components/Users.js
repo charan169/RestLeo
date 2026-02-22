@@ -3,6 +3,8 @@ import "./components.css";
 import UserList from "./UserList";
 import Register from "./Register"
 import DeleteUser from "./DeleteUser";
+import EditUser from "./EditUser";
+import AcceptUser from "./AcceptUser"
 //import DeleteCategory from "./DeleteCategory";
 //import ViewCategory from "./ViewCategory";
 function Category() {
@@ -79,6 +81,7 @@ function Category() {
       <nav className="product-navbar">
         <h2>Users</h2>
         <div className="product-navbar-right">
+          <button className="nav-button" onClick={() => setActiveTab("acceptuser")}>Accept User</button>
           <button className="nav-button" onClick={() => setActiveTab("add")}>Add</button>
           <button className="nav-button" onClick={() => setActiveTab("edit")}>Edit</button>
           <button className="nav-button" onClick={() => setActiveTab("delete")}>Delete</button>
@@ -88,10 +91,11 @@ function Category() {
       </nav>
 
       {/* ===== Show Add Form ===== */}
+      {activeTab ==="acceptuser" && <AcceptUser/>}
       {activeTab === "add" && <Register onClose={() => setActiveTab("view")} />}
       
       {/* Placeholders for other tabs */}
-      {/*activeTab === "edit" && <EditCategory/>*/}
+      {activeTab === "edit" && <EditUser/>}
       {activeTab === "delete" && <DeleteUser/>}
       {activeTab === "view" && <UserList/>}
     </div>

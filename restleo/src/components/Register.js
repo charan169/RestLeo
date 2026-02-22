@@ -13,7 +13,6 @@ function Register({ onClose }) {
     email: "",          
     aadhar_number: ""
   });
-
   const [image1, setImage1] = useState(null);
   const [image2, setImage2] = useState(null);
   const [emailError, setEmailError] = useState(""); // error message for email
@@ -44,9 +43,28 @@ function Register({ onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Final validation check before submitting
-    if (emailError || !formData.email) {
+    const userData=new FormData();
+     userData.append('contact_number',formData.contact_number);
+    userData.append('owner_name',formData.owner_name);
+   
+    try {
+      
+      const find_user = await fetch('http://localhost:5000/api/find_user', {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    contact_number: formData.contact_number,
+    owner_name: formData.owner_name
+  })
+});
+      const user_data=await find_user.json();
+      if(user_data.status=="success"){
+        alert('User Already Exists with name and phone number');
+        return;
+      }
+         if (emailError || !formData.email) {
       alert("Please provide a valid email before submitting.");
       return;
     }
@@ -86,8 +104,27 @@ function Register({ onClose }) {
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Registration failed. Try again.");
+      console.log(err);
+       if (err.status==='duplicate')
+        alert('user already exists with name and phone number');
+      else{
+        alert(err.status)
+        alert("Registration failed. Try again.");
+        alert(err);
+      }
+      
     }
+
+    }
+    catch(err)
+    {
+      if (err.status==='duplicate')
+        alert('user already exists');
+      else
+        alert(err);
+    }
+    // Final validation check before submitting
+   
   };
 
   return (

@@ -7,17 +7,17 @@ function UserList() {
   useEffect(() => {
     async function fetchUserList() {
       try {
-        const res = await fetch('http://localhost:5000/api/get_user_list');
+        const res = await fetch('http://localhost:5000/api/get_accepted_users');
         const data = await res.json();
 
         if (data.status === 'success') {
           setlist(data.result);
           console.log(data);
         } else {
-          console.error("Failed to fetch products:", data);
+          console.error("Failed to fetch users:", data);
         }
       } catch (err) {
-        console.error("Error fetching products:", err);
+        console.error("Error fetching usees:", err);
       }
     }
 
